@@ -142,6 +142,15 @@ class CSVWriterSpec extends AnyFunSpec with Matchers with BeforeAndAfter with Us
         readFileAsString("test.csv") should be(expected)
       }
 
+      it("should preserve Unicode line separators within fields when quoting minimally") {
+        val row = List("a\u0085b", "c\u2028d", "e\u2029f", "plain")
+        val out = new java.io.StringWriter()
+        using(CSVWriter.open(out))(_.writeRow(row))
+        using(CSVReader.open(new java.io.StringReader(out.toString))) { reader =>
+          reader.all() should be(List(row))
+        }
+      }
+
       it("should escape the quoteChar with escapeChar when it is included in the field") {
         using(CSVWriter.open(new FileWriter("test.csv"))) { writer =>
           writer.writeRow(List("a", "b\"", "c"))

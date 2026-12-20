@@ -21,7 +21,8 @@ import java.io._
 class CSVWriter(protected val writer: Writer)(implicit val format: CSVFormat) extends Closeable with Flushable {
 
   private[this] val printWriter: PrintWriter = new PrintWriter(writer)
-  private[this] val quoteMinimalSpecs = Array('\r', '\n', format.quoteChar, format.delimiter)
+  private[this] val quoteChar = format.quoteChar
+  private[this] val delimiter = format.delimiter
 
   def close(): Unit = printWriter.close()
 
@@ -43,13 +44,9 @@ class CSVWriter(protected val writer: Writer)(implicit val format: CSVFormat) ex
           var i = 0
           while (i < field.length) {
             val char = field(i)
-            var j = 0
-            while (j < quoteMinimalSpecs.length) {
-              val quoteSpec = quoteMinimalSpecs(j)
-              if (quoteSpec == char) {
-                return true
-              }
-              j += 1
+            if (char == quoteChar || char == delimiter ||
+                char == '\r' || char == '\n' || char == '\u0085' || char == '\u2028' || char == '\u2029') {
+              return true
             }
             i += 1
           }
